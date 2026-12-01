@@ -112,6 +112,9 @@ overrides/
 ├─ start-thanks.html            /start/thanks/（報告メールの登録直後）
 ├─ partials/tracking.html       広告の計測タグ（Meta ピクセル・Google 広告・LinkedIn）。**ID が空なら読み込まない**。
 │                               ?notrack=1 で開いたブラウザでは何も送らない（GA4 も止める）
+├─ partials/tracking-noscript.html  LinkedIn の <noscript> 画像だけ。**body の終わり**に置く
+│                               （head の <noscript> に <img> を入れると、そこで head が閉じる）。
+│                               出し分けはビルドの時点（後述「計測」）
 ├─ partials/lp.html             上の3つで共有する部品（日付の短縮・フォーム部品）。
 │                               スタイルは extra.css の `.home-landing.lp`（ホームと同じキャンバス）
 └─ partials/header.html         Material の header partial を上書き。ヘッダーのタイトル文字を
@@ -547,6 +550,9 @@ B 側**（`ai-strategy-news-app` の `content/guide/*.md`）。本サイトに�
 
   LinkedIn（`linkedin_partner_id` を入れたときだけ）は、報告メール・メール登録（`linkedin_lead_conversion`）・
   申込ボタン（`linkedin_join_conversion`）・申込完了（`linkedin_signup_conversion`）を送る。
+  **Insight Tag は 2026-11-26 に本番へ入れた**（パートナー ID 10483212）。申込の計測は LinkedIn 側で
+  「/welcome/ が開いたら1件」と設定しているので、`linkedin_signup_conversion` は空のままでよい
+  （入れると、サイト側からも同じ申込を送って二重に数えるおそれがある）。
   GA4 で `section`・`position` を集計するには、GA4 の管理画面でイベントのカスタム定義（イベントスコープ）を作る
 
 - **「数える登録」**＝ゲートウェイが `ok` を返し、かつ応答の `lead` が true（新規に作ったとき。v10〜）。
@@ -561,6 +567,12 @@ B 側**（`ai-strategy-news-app` の `content/guide/*.md`）。本サイトに�
   （v9 のあいだ使っていた「その他」での送り直しは、v10 の本番を確かめて外した）
 - Meta の自動のイベント検出（`autoConfig`）は切ってある。メールアドレス等を Meta・Google へ送らない
   （詳細一致〔Advanced Matching〕・拡張コンバージョンは使わない）。外部送信の内容はプライバシーポリシーに書く
+- ⚠ **LinkedIn の `<noscript>` 画像だけは「いま」の条件で止められない**（JavaScript が無効なときに出るものなので、
+  `location.hostname` も localStorage の印も読めない）。そこで**ビルドの時点**で、`linkedin_partner_id` が入っていて、
+  かつ **`site_url` のホストが `extra.tracking.hosts` に入っている**ときだけ出す（`partials/tracking-noscript.html`）。
+  ローカルの確認（`TRACKING_HOSTS=127.0.0.1`）では出ない。残る穴は「JavaScript を切ったブラウザで、本番向けの
+  ビルドを本番以外のホスト（GitHub Pages の既定ドメインなど）から開いた場合」だけで、`?notrack` もここには効かない。
+  リダイレクト用の中継ページ（`redirects` が作る5枚）とチラシには入らない（テンプレートを通らないため。すぐ転送するので不要）
 - **自分の閲覧を数えない**：`?notrack=1` を付けて一度開くと、そのブラウザでは以後 GA4・Meta・Google 広告・
   LinkedIn に何も送らない（localStorage の `aisia_notrack`。`?notrack=0` で戻す）。ライブラリー（B）は
   別のドメインなので、B でも一度 `?notrack=1` で開く。携帯・PC・アプリ内ブラウザごとに1回ずつ要る

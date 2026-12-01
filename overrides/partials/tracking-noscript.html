@@ -1,0 +1,22 @@
+{#-
+  LinkedIn の Insight Tag の <noscript> 画像（JavaScript が無効なブラウザ用）。
+  body の終わりに置く（<head> の <noscript> に <img> を入れると、そこで head が閉じてしまう）。
+
+  ⚠ **ここだけは「いま」の条件で出し分けられない。**
+  ほかのタグは JavaScript で `location.hostname` と localStorage の印（?notrack）を見て止めているが、
+  <noscript> は JavaScript が無効なときに出るものなので、どちらも読めない。
+  そこで**ビルドの時点**で、次の2つがそろったときだけ出す：
+    - extra.tracking.linkedin_partner_id が入っている
+    - site_url のホストが extra.tracking.hosts に入っている（＝本番向けのビルド）
+  ローカルの確認（CLAUDE.md の TRACKING_HOSTS=127.0.0.1）では hosts が本番ホストでなくなるので出ない。
+  残る穴は「JavaScript を切ったブラウザで、本番向けビルドを本番以外のホスト（GitHub Pages の
+  既定ドメインなど）から開いた場合」だけ。?notrack も JavaScript が要るので、この画像には効かない。
+-#}
+{%- set tr = config.extra.tracking or {} -%}
+{%- set li = (tr.linkedin_partner_id or "") | string | trim -%}
+{%- set hosts = tr.hosts if (tr.hosts is iterable and tr.hosts is not string) else ((tr.hosts or "") | string).split(",") -%}
+{%- set hosts = hosts | map("trim") | select | list -%}
+{%- set site_host = (config.site_url or "") | replace("https://", "") | replace("http://", "") | trim("/") -%}
+{%- if li and site_host in hosts -%}
+<noscript><img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid={{ li }}&fmt=gif"></noscript>
+{%- endif -%}

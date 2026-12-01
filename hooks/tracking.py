@@ -83,6 +83,12 @@ def _snippet(config, welcome: bool) -> str:
     return MARK + "\n" + head + tags.strip() + "\n" + tail
 
 
+def _noscript(config) -> str:
+    """LinkedIn の <noscript> 画像。body の終わりに入れる（出し分けは partial 側の説明を参照）。"""
+    env = config.theme.get_env()
+    return env.get_template("partials/tracking-noscript.html").render(config=config).strip()
+
+
 def on_post_build(config):
     for rel in PAGES:
         path = os.path.join(config["site_dir"], rel)
@@ -93,5 +99,9 @@ def on_post_build(config):
         if MARK in html or "</head>" not in html:
             continue
         snippet = _snippet(config, welcome=rel.startswith("welcome/"))
+        html = html.replace("</head>", snippet + "</head>", 1)
+        ns = _noscript(config)
+        if ns and "</body>" in html:
+            html = html.replace("</body>", ns + "\n</body>", 1)
         with open(path, "w", encoding="utf-8") as f:
-            f.write(html.replace("</head>", snippet + "</head>", 1))
+            f.write(html)

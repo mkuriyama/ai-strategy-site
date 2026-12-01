@@ -21,11 +21,18 @@
   {%- endif -%}
 {%- endblock %}
 
-{#- 広告の計測タグ（Meta ピクセル・Google 広告）。GA4（Material の標準）のすぐあとに置く。
+{#- 広告の計測タグ（Meta ピクセル・Google 広告・LinkedIn）。GA4（Material の標準）のすぐあとに置く。
     ID が空なら何も出さない（partials/tracking.html） -#}
 {% block analytics %}
   {{ super() }}
   {% include "partials/tracking.html" %}
+{% endblock %}
+
+{#- LinkedIn の <noscript> 画像だけは body の終わりに置く（head に <img> を入れると head が閉じる）。
+    出し分けの決まりは partials/tracking-noscript.html の説明を参照 -#}
+{% block scripts %}
+  {{ super() }}
+  {% include "partials/tracking-noscript.html" %}
 {% endblock %}
 
 <!--

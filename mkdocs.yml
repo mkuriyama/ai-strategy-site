@@ -200,7 +200,7 @@ extra:
     google_ads_signup_label: !ENV [GOOGLE_ADS_SIGNUP_LABEL, "qPRtCOi3o7kdEIXNsI1F"]   # 申込完了（Stripe のあとの /welcome/）
     # LinkedIn の Insight Tag（パートナー ID・数字）と、コンバージョンの ID（数字）。空なら読み込まない・送らない。
     # 入れるときは、プライバシーポリシーの外部送信の表に LinkedIn を足すこと
-    linkedin_partner_id: !ENV [LINKEDIN_PARTNER_ID, ""]
+    linkedin_partner_id: !ENV [LINKEDIN_PARTNER_ID, "10483212"]
     linkedin_lead_conversion: !ENV [LINKEDIN_LEAD_CONVERSION, ""]       # 報告メール・メール登録（新規）
     linkedin_join_conversion: !ENV [LINKEDIN_JOIN_CONVERSION, ""]       # 申込（Stripe）ボタンのクリック
     linkedin_signup_conversion: !ENV [LINKEDIN_SIGNUP_CONVERSION, ""]   # 申込完了（/welcome/）
